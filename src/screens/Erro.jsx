@@ -1,30 +1,18 @@
 import { Botao } from '../components/Botao.jsx'
 import { Icone } from '../components/Icone.jsx'
+import { useTexto } from '../i18n/contexto.js'
 
 const MENSAGENS = {
-  NAO_ENCONTRADO: {
-    icone: 'busca',
-    titulo: 'CPF não encontrado',
-    texto: 'Não achamos um cadastro com este CPF. Confira os números ou procure nosso atendimento.',
-    podeRepetir: false,
-  },
-  INDISPONIVEL: {
-    icone: 'nuvem',
-    titulo: 'Sistema indisponível',
-    texto: 'Não conseguimos consultar suas faturas agora. Tente de novo em instantes.',
-    podeRepetir: true,
-  },
+  NAO_ENCONTRADO: { icone: 'busca', podeRepetir: false },
+  INDISPONIVEL: { icone: 'nuvem', podeRepetir: true },
 }
 
-const PADRAO = {
-  icone: 'alerta',
-  titulo: 'Algo deu errado',
-  texto: 'Não foi possível concluir a consulta.',
-  podeRepetir: true,
-}
+const PADRAO = { icone: 'alerta', podeRepetir: true }
 
 export function Erro({ codigo, aoTentarDeNovo, aoCorrigirCpf }) {
-  const { icone, titulo, texto, podeRepetir } = MENSAGENS[codigo] ?? PADRAO
+  const t = useTexto()
+  const { icone, podeRepetir } = MENSAGENS[codigo] ?? PADRAO
+  const chave = MENSAGENS[codigo] ? codigo : 'padrao'
 
   return (
     <section className="flex flex-1 flex-col px-9 pb-8 pt-20 text-center" role="alert">
@@ -36,18 +24,18 @@ export function Erro({ codigo, aoTentarDeNovo, aoCorrigirCpf }) {
             <Icone nome={icone} className="size-12" />
           </span>
         </span>
-        <h1 className="mt-8 text-4xl font-extrabold tracking-tight text-slate-900">{titulo}</h1>
-        <p className="mx-auto mt-3 max-w-sm text-xl leading-snug text-slate-500">{texto}</p>
+        <h1 className="mt-8 text-4xl font-extrabold tracking-tight text-slate-900">{t(`erro.${chave}.titulo`)}</h1>
+        <p className="mx-auto mt-3 max-w-sm text-xl leading-snug text-slate-500">{t(`erro.${chave}.texto`)}</p>
       </div>
 
       <div className="mt-auto space-y-3">
         {podeRepetir && (
           <Botao className="w-full" onClick={aoTentarDeNovo}>
-            Tentar de novo
+            {t('erro.tentar')}
           </Botao>
         )}
         <Botao variante={podeRepetir ? 'secundario' : 'primario'} className="w-full" onClick={aoCorrigirCpf}>
-          Digitar outro CPF
+          {t('erro.outroCpf')}
         </Botao>
       </div>
     </section>

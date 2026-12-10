@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { contarVencidas, diasParaVencer, formatarLinhaDigitavel, formatarMoeda, formatarTempo, situacaoFatura } from './formato.js'
+import { contarVencidas, diasParaVencer, formatarLinhaDigitavel, formatarMoeda, formatarTempo, situacaoFatura, textoSituacao } from './formato.js'
+import { criarTradutor } from '../i18n/traduzir.js'
 
 const hoje = new Date(2026, 5, 15)
 
@@ -42,12 +43,20 @@ describe('formatarLinhaDigitavel', () => {
 })
 
 describe('situacaoFatura', () => {
+  const t = criarTradutor('pt')
   it.each([
-    ['2026-06-14', 'vencida', 'Vencida há 1 dia'],
-    ['2026-05-16', 'vencida', 'Vencida há 30 dias'],
-    ['2026-06-15', 'hoje', 'Vence hoje'],
-    ['2026-06-25', 'a_vencer', 'Vence em 10 dias'],
-  ])('%s → %s', (iso, tipo, texto) => {
-    expect(situacaoFatura(iso, hoje)).toEqual({ tipo, texto })
+    ['2026-06-14', 'vencida', 1, 'Vencida há 1 dia'],
+    ['2026-05-16', 'vencida', 30, 'Vencida há 30 dias'],
+    ['2026-06-15', 'hoje', 0, 'Vence hoje'],
+    ['2026-06-25', 'a_vencer', 10, 'Vence em 10 dias'],
+  ])('%s → %s', (iso, tipo, dias, texto) => {
+    const situacao = situacaoFatura(iso, hoje)
+    expect(situacao).toEqual({ tipo, dias })
+    expect(textoSituacao(t, situacao)).toBe(texto)
+  })
+
+  it('traduz o selo', () => {
+    expect(textoSituacao(criarTradutor('en'), { tipo: 'vencida', dias: 1 })).toBe('Overdue by 1 day')
+    expect(textoSituacao(criarTradutor('es'), { tipo: 'a_vencer', dias: 3 })).toBe('Vence en 3 días')
   })
 })

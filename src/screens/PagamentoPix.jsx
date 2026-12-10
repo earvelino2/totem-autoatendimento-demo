@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
-import { Botao } from '../components/Botao.jsx'
+import { Botao, SeloDemo } from '../components/Botao.jsx'
 import { Icone } from '../components/Icone.jsx'
 import { QrCodeDemo } from '../components/QrCodeDemo.jsx'
 import { Toast } from '../components/Toast.jsx'
+import { useTexto } from '../i18n/contexto.js'
 import { formatarMoeda, formatarTempo } from '../lib/formato.js'
 import { gerarCodigoPixDemo } from '../lib/pix.js'
 import { BotaoVoltar } from './DetalheFatura.jsx'
 
 export const VALIDADE_PIX_S = 120
 
-const PASSOS = ['Abra o app do seu banco', 'Escolha Pix e ler QR Code', 'Aponte a câmera e confirme']
+const PASSOS = ['pix.passo1', 'pix.passo2', 'pix.passo3']
 
 export function PagamentoPix({ fatura, aoVoltar, aoSimularPagamento }) {
+  const t = useTexto()
   const [tentativa, setTentativa] = useState(0)
   const [restante, setRestante] = useState(VALIDADE_PIX_S)
   const [toast, setToast] = useState(null)
@@ -31,20 +33,20 @@ export function PagamentoPix({ fatura, aoVoltar, aoSimularPagamento }) {
   async function copiar() {
     try {
       await navigator.clipboard.writeText(codigo)
-      setToast({ id: Date.now(), mensagem: 'Código Pix copiado' })
+      setToast({ id: Date.now(), mensagem: t('pix.copiado') })
     } catch {
-      setToast({ id: Date.now(), mensagem: 'Não deu para copiar aqui' })
+      setToast({ id: Date.now(), mensagem: t('pix.naoCopiou') })
     }
   }
 
   return (
     <section className="flex min-h-0 flex-1 flex-col px-8 pb-8 pt-6">
-      <BotaoVoltar onClick={aoVoltar}>Fatura</BotaoVoltar>
+      <BotaoVoltar onClick={aoVoltar}>{t('geral.fatura')}</BotaoVoltar>
 
       <div className="mt-3 flex items-end justify-between">
         <div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">Pague com Pix</h1>
-          <p className="mt-1 text-lg text-slate-500">Fatura {fatura.id}</p>
+          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">{t('pix.titulo')}</h1>
+          <p className="mt-1 text-lg text-slate-500">{t('pix.fatura', { id: fatura.id })}</p>
         </div>
         <p className="text-4xl font-extrabold tracking-tight tabular-nums text-marca-700">{formatarMoeda(fatura.valorCentavos)}</p>
       </div>
@@ -52,10 +54,10 @@ export function PagamentoPix({ fatura, aoVoltar, aoSimularPagamento }) {
       <div className="my-auto rounded-[32px] bg-white p-5 shadow-[0_24px_60px_-30px_rgb(43_22_112/0.55)] ring-1 ring-slate-200/80">
         <div className="flex gap-5">
           <div className="relative shrink-0 rounded-3xl bg-gradient-to-br from-marca-50 to-white p-3 ring-1 ring-marca-100">
-            <QrCodeDemo key={codigo} texto={codigo} className={`animate-estourar size-[216px] transition ${expirado ? 'opacity-15 blur-[2px]' : ''}`} />
+            <QrCodeDemo key={codigo} texto={codigo} rotulo={t('pix.qr')} className={`animate-estourar size-[216px] transition ${expirado ? 'opacity-15 blur-[2px]' : ''}`} />
             {expirado && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
-                <p className="text-lg font-extrabold text-slate-900">Código expirado</p>
+                <p className="text-lg font-extrabold text-slate-900">{t('pix.expirado')}</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -64,7 +66,7 @@ export function PagamentoPix({ fatura, aoVoltar, aoSimularPagamento }) {
                   }}
                   className="rounded-full bg-marca-600 px-5 py-3 text-base font-bold text-white shadow-lg active:scale-95"
                 >
-                  Gerar novo
+                  {t('pix.gerarNovo')}
                 </button>
               </div>
             )}
@@ -75,20 +77,20 @@ export function PagamentoPix({ fatura, aoVoltar, aoSimularPagamento }) {
               {PASSOS.map((p, i) => (
                 <li key={p} className="flex items-start gap-3 text-base font-medium leading-snug text-slate-700">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-marca-100 text-sm font-extrabold text-marca-700">{i + 1}</span>
-                  {p}
+                  {t(p)}
                 </li>
               ))}
             </ol>
             <p className={`mt-auto flex items-center gap-2 rounded-xl px-3 py-2 text-base font-bold ${expirado ? 'bg-red-50 text-red-600' : 'bg-slate-50 text-slate-600'}`}>
               <Icone nome="relogio" className="size-5" />
-              {expirado ? 'Expirou' : `Expira em ${formatarTempo(restante)}`}
+              {expirado ? t('pix.expirou') : t('pix.expiraEm', { tempo: formatarTempo(restante) })}
             </p>
           </div>
         </div>
 
         <div className="mt-5 flex items-center gap-3 rounded-2xl bg-slate-50 p-2 pl-4 ring-1 ring-slate-100">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Pix copia e cola</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">{t('pix.copiaCola')}</p>
             <p className="truncate font-mono text-sm text-slate-700">{codigo}</p>
           </div>
           <button
@@ -98,10 +100,10 @@ export function PagamentoPix({ fatura, aoVoltar, aoSimularPagamento }) {
             className="flex h-12 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-base font-bold text-marca-700 shadow-sm ring-1 ring-slate-200 transition active:scale-95 disabled:opacity-40"
           >
             <Icone nome="copiar" className="size-5" />
-            Copiar
+            {t('pix.copiar')}
           </button>
         </div>
-        <p className="mt-3 text-center text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">QR Code e código fictícios · não pagáveis</p>
+        <p className="mt-3 text-center text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">{t('pix.ficticio')}</p>
       </div>
 
       <div>
@@ -110,11 +112,11 @@ export function PagamentoPix({ fatura, aoVoltar, aoSimularPagamento }) {
             <span className="animate-pulsar absolute inset-0 rounded-full bg-marca-500" />
             <span className="relative size-3 rounded-full bg-marca-500" />
           </span>
-          Aguardando o pagamento…
+          {t('pix.aguardando')}
         </p>
         <Botao variante="demo" className="mt-4 w-full" disabled={expirado} onClick={aoSimularPagamento}>
-          <span className="rounded-md bg-amber-400 px-2 py-0.5 text-xs font-extrabold uppercase tracking-wider text-amber-950">Demo</span>
-          Simular pagamento recebido
+          <SeloDemo />
+          {t('pix.simular')}
         </Botao>
       </div>
 

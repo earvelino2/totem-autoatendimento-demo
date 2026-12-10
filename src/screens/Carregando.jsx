@@ -1,6 +1,8 @@
 import { Icone } from '../components/Icone.jsx'
+import { useTexto } from '../i18n/contexto.js'
 
 export function Carregando() {
+  const t = useTexto()
   return (
     <section className="flex flex-1 flex-col items-center px-10 pt-24" role="status">
       <div className="relative flex size-44 items-center justify-center">
@@ -21,8 +23,8 @@ export function Carregando() {
         </span>
       </div>
 
-      <p className="mt-10 text-3xl font-extrabold tracking-tight text-slate-900">Buscando suas faturas</p>
-      <p className="mt-2 text-lg text-slate-500">Isso leva só um instante.</p>
+      <h1 className="mt-10 text-3xl font-extrabold tracking-tight text-slate-900">{t('carregando.titulo')}</h1>
+      <p className="mt-2 text-lg text-slate-500">{t('carregando.texto')}</p>
 
       <div className="mt-12 w-full space-y-3" aria-hidden="true">
         {[0, 1, 2].map((i) => (

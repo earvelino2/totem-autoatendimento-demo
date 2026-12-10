@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Botao } from '../components/Botao.jsx'
 import { Icone } from '../components/Icone.jsx'
+import { useTexto } from '../i18n/contexto.js'
+import { descreverForma } from '../lib/cartao.js'
 import { formatarDataHora, formatarMoeda } from '../lib/formato.js'
 
 const CORES = ['#7a52fb', '#33dcf2', '#34d399', '#f472b6', '#fbbf24']
@@ -14,6 +16,7 @@ const CONFETES = Array.from({ length: 28 }, (_, i) => ({
 }))
 
 export function PagamentoConfirmado({ pagamento, faturasRestantes, aoImprimir, aoVerFaturas, aoEncerrar }) {
+  const t = useTexto()
   const [impresso, setImpresso] = useState(false)
   const { fatura, autenticacao, pagoEm } = pagamento
 
@@ -38,20 +41,20 @@ export function PagamentoConfirmado({ pagamento, faturasRestantes, aoImprimir, a
             </svg>
           </span>
         </span>
-        <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900">Pagamento confirmado!</h1>
-        <p className="mt-2 text-xl text-slate-500">Obrigado. A fatura já consta como paga.</p>
+        <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900">{t('pago.titulo')}</h1>
+        <p className="mt-2 text-xl text-slate-500">{t('pago.texto')}</p>
       </div>
 
       <div className="animate-surgir mt-8 rounded-[28px] bg-white p-6 shadow-[0_20px_50px_-30px_rgb(43_22_112/0.5)] ring-1 ring-slate-200/80 [animation-delay:250ms]">
         <div className="flex items-center justify-between">
-          <span className="text-lg font-medium text-slate-500">Valor pago</span>
+          <span className="text-lg font-medium text-slate-500">{t('pago.valor')}</span>
           <span className="text-3xl font-extrabold tracking-tight tabular-nums text-slate-900">{formatarMoeda(fatura.valorCentavos)}</span>
         </div>
         <dl className="mt-4 space-y-2.5 border-t border-dashed border-slate-200 pt-4 text-base">
-          <Linha rotulo="Fatura" valor={fatura.id} />
-          <Linha rotulo="Forma" valor="Pix" />
-          <Linha rotulo="Data" valor={formatarDataHora(pagoEm)} />
-          <Linha rotulo="Autenticação" valor={autenticacao} mono />
+          <Linha rotulo={t('pago.fatura')} valor={fatura.id} />
+          <Linha rotulo={t('pago.forma')} valor={descreverForma(t, pagamento)} />
+          <Linha rotulo={t('pago.data')} valor={formatarDataHora(pagoEm)} />
+          <Linha rotulo={t('pago.autenticacao')} valor={autenticacao} mono />
         </dl>
       </div>
 
@@ -59,7 +62,7 @@ export function PagamentoConfirmado({ pagamento, faturasRestantes, aoImprimir, a
         {impresso ? (
           <Botao variante="sucesso" className="w-full" onClick={aoImprimir}>
             <Icone nome="check" className="size-6" espessura={3} />
-            Retire o comprovante abaixo
+            {t('pago.retire')}
           </Botao>
         ) : (
           <Botao
@@ -70,17 +73,17 @@ export function PagamentoConfirmado({ pagamento, faturasRestantes, aoImprimir, a
             }}
           >
             <Icone nome="impressora" className="size-6" />
-            Imprimir comprovante
+            {t('pago.imprimir')}
           </Botao>
         )}
         <div className="flex gap-3">
           {faturasRestantes > 0 && (
             <Botao variante="suave" className="flex-1 px-4" onClick={aoVerFaturas}>
-              Outras faturas ({faturasRestantes})
+              {t('pago.outras', { n: faturasRestantes })}
             </Botao>
           )}
           <Botao variante="secundario" className="flex-1 px-4" onClick={aoEncerrar}>
-            Encerrar
+            {t('pago.encerrar')}
           </Botao>
         </div>
       </div>
@@ -96,3 +99,4 @@ function Linha({ rotulo, valor, mono = false }) {
     </div>
   )
 }
+

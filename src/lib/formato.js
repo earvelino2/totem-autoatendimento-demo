@@ -43,11 +43,17 @@ export function contarVencidas(faturas, hoje = new Date()) {
   return faturas.filter((f) => diasParaVencer(f.vencimento, hoje) < 0).length
 }
 
-/** Situação de uma fatura para o selo: vencida, vence hoje ou a vencer. */
+/** Situação de uma fatura para o selo: vencida, vence hoje ou a vencer, e a quantos dias. */
 export function situacaoFatura(iso, hoje = new Date()) {
   const dias = diasParaVencer(iso, hoje)
-  const plural = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`
-  if (dias < 0) return { tipo: 'vencida', texto: `Vencida há ${plural(-dias)}` }
-  if (dias === 0) return { tipo: 'hoje', texto: 'Vence hoje' }
-  return { tipo: 'a_vencer', texto: `Vence em ${plural(dias)}` }
+  if (dias < 0) return { tipo: 'vencida', dias: -dias }
+  if (dias === 0) return { tipo: 'hoje', dias: 0 }
+  return { tipo: 'a_vencer', dias }
+}
+
+/** Texto do selo de situação no idioma do tradutor `t`. */
+export function textoSituacao(t, { tipo, dias }) {
+  if (tipo === 'vencida') return t.plural('situacao.vencida', dias)
+  if (tipo === 'hoje') return t('situacao.hoje')
+  return t.plural('situacao.aVencer', dias)
 }

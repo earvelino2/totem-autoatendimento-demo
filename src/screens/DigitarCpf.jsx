@@ -1,6 +1,7 @@
 import { Botao } from '../components/Botao.jsx'
 import { Icone } from '../components/Icone.jsx'
 import { TecladoNumerico } from '../components/TecladoNumerico.jsx'
+import { useTexto } from '../i18n/contexto.js'
 import { cpfValido, somenteDigitos } from '../lib/cpf.js'
 
 // Cada posição do molde 000.000.000-00: índice do dígito ou o separador.
@@ -13,21 +14,24 @@ export function DigitarCpf({ cpf, aoMudar, aoConsultar }) {
   const completo = digitos.length === 11
   const valido = completo && cpfValido(digitos)
   const invalido = completo && !valido
+  const t = useTexto()
 
   return (
     <section className="flex flex-1 flex-col px-9 pb-8 pt-8">
-      <p className="text-sm font-bold uppercase tracking-[0.2em] text-marca-500">Passo 1 de 2</p>
-      <h1 className="mt-1 text-4xl font-extrabold tracking-tight text-slate-900">Digite seu CPF</h1>
-      <p className="mt-1.5 text-lg text-slate-500">Só os números, no teclado abaixo.</p>
+      <p className="text-sm font-bold uppercase tracking-[0.2em] text-marca-500">{t('cpf.passo')}</p>
+      <h1 className="mt-1 text-4xl font-extrabold tracking-tight text-slate-900">
+        {t('cpf.titulo')}
+      </h1>
+      <p className="mt-1.5 text-lg text-slate-500">{t('cpf.instrucao')}</p>
 
       <div
         key={invalido ? 'invalido' : 'ok'}
         className={`mt-6 flex items-center justify-center rounded-3xl bg-white px-4 py-6 shadow-[0_18px_40px_-24px_rgb(43_22_112/0.45)] ring-2 transition-[box-shadow] ${
           invalido ? 'animate-tremer ring-red-400' : valido ? 'ring-emerald-400' : 'ring-marca-200'
         }`}
-        aria-live="polite"
-        aria-label={`CPF digitado: ${digitos.split('').join(' ') || 'nenhum número'}`}
+        role="status"
       >
+        <span className="sr-only">{t('cpf.digitado', { digitos: digitos.split('').join(' ') || t('cpf.nenhum') })}</span>
         <MostradorCpf digitos={digitos} />
       </div>
 
@@ -35,19 +39,19 @@ export function DigitarCpf({ cpf, aoMudar, aoConsultar }) {
         {invalido && (
           <span className="animate-surgir flex items-center gap-2 text-red-600">
             <Icone nome="alerta" className="size-5" />
-            CPF inválido. Confira os números.
+            {t('cpf.invalido')}
           </span>
         )}
         {valido && (
           <span className="animate-surgir flex items-center gap-2 text-emerald-600">
             <Icone nome="check" className="size-5" espessura={3} />
-            CPF válido
+            {t('cpf.valido')}
           </span>
         )}
         {!completo && (
           <span className="flex items-center gap-2 text-slate-400">
             <Icone nome="cadeado" className="size-4" />
-            Seus dados não ficam salvos no totem
+            {t('cpf.privacidade')}
           </span>
         )}
       </div>
@@ -57,9 +61,10 @@ export function DigitarCpf({ cpf, aoMudar, aoConsultar }) {
           aoDigitar={(n) => aoMudar(somenteDigitos(digitos + n))}
           aoApagar={() => aoMudar(digitos.slice(0, -1))}
           aoLimpar={() => aoMudar('')}
+          aoConfirmar={() => valido && aoConsultar()}
         />
         <Botao className="mt-7 w-full" disabled={!valido} onClick={aoConsultar}>
-          Consultar faturas
+          {t('cpf.consultar')}
           <Icone nome="seta" className="size-6" />
         </Botao>
       </div>

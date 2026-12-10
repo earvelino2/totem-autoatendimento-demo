@@ -1,3 +1,5 @@
+import { criarTradutor } from '../i18n/traduzir.js'
+import { descreverForma } from '../lib/cartao.js'
 import { formatarData, formatarDataHora, formatarMoeda } from '../lib/formato.js'
 import { hash } from '../lib/pix.js'
 
@@ -5,18 +7,21 @@ import { hash } from '../lib/pix.js'
 export function PapelImpresso({ impressao, aoRetirar }) {
   const { tipo, fatura, pagamento } = impressao
   const comprovante = tipo === 'comprovante'
+  // O papel sai no idioma em que foi pedido, mesmo que a tela mude depois.
+  const t = criarTradutor(impressao.idioma ?? 'pt')
+  const titulo = !comprovante ? t('papel.boleto') : pagamento.forma === 'cartao' ? t('papel.comprovanteCartao') : t('papel.comprovantePix')
 
   return (
     <button
       type="button"
       onClick={aoRetirar}
-      title="Retirar o papel"
+      title={t('papel.retirar')}
       className="animate-imprimir absolute inset-0 flex flex-col bg-[#fbfaf6] px-5 pt-3 text-left font-mono text-[#1d1d24] shadow-[0_10px_20px_rgb(0_0_0/0.4)]"
       style={{ clipPath: SERRILHADO }}
     >
       <span className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest">
         <span>lumora fibra</span>
-        <span>{comprovante ? 'Comprovante Pix' : '2ª via · boleto'}</span>
+        <span>{titulo}</span>
       </span>
       <span className="mt-1 border-t border-dashed border-black/30" />
       <span className="mt-1.5 flex items-baseline justify-between">
@@ -25,11 +30,12 @@ export function PapelImpresso({ impressao, aoRetirar }) {
       </span>
       <span className="mt-1 text-[10px] leading-tight">
         {comprovante
-          ? `Pago em ${formatarDataHora(pagamento.pagoEm)} · Aut. ${pagamento.autenticacao}`
-          : `Vencimento ${formatarData(fatura.vencimento)}`}
+          ? t('papel.pagoEm', { data: formatarDataHora(pagamento.pagoEm), aut: pagamento.autenticacao })
+          : t('papel.vencimento', { data: formatarData(fatura.vencimento) })}
+        {comprovante && pagamento.forma === 'cartao' && ` · ${descreverForma(t, pagamento)}`}
       </span>
       <CodigoDeBarras semente={fatura.id + tipo} />
-      <span className="mt-1 text-center text-[8px] font-bold uppercase tracking-[0.3em] text-black/50">Documento fictício · demonstração</span>
+      <span className="mt-1 text-center text-[8px] font-bold uppercase tracking-[0.3em] text-black/50">{t('papel.ficticio')}</span>
     </button>
   )
 }
@@ -50,7 +56,7 @@ function CodigoDeBarras({ semente }) {
     pos += largura + 1
   }
   return (
-    <svg viewBox="0 0 270 18" className="mt-2 h-[18px] w-full" preserveAspectRatio="none" aria-hidden="true">
+    <svg viewBox="0 0 270 18" className="mt-1.5 h-[15px] w-full" preserveAspectRatio="none" aria-hidden="true">
       <g fill="currentColor">{barras}</g>
     </svg>
   )

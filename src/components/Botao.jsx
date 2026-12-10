@@ -6,7 +6,7 @@ const VARIANTES = {
   demo: 'border-2 border-dashed border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100',
 }
 
-const DESABILITADO = 'cursor-not-allowed bg-slate-200 text-slate-400'
+const DESABILITADO = 'cursor-not-allowed bg-slate-100 text-slate-400 ring-1 ring-slate-200'
 
 /** Botões grandes: o alvo de toque mínimo num totem é bem maior que no celular. */
 export function Botao({ variante = 'primario', className = '', disabled = false, children, ...props }) {
@@ -22,4 +22,9 @@ export function Botao({ variante = 'primario', className = '', disabled = false,
       {children}
     </button>
   )
+}
+
+/** Etiqueta das ações que só existem na demonstração. */
+export function SeloDemo() {
+  return <span className="rounded-md bg-amber-400 px-2 py-0.5 text-xs font-extrabold uppercase tracking-wider text-amber-950">Demo</span>
 }

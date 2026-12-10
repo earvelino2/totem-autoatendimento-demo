@@ -9,7 +9,7 @@ const CANTOS = [
 ]
 
 /** QR Code decorativo: parece um QR, mas não é legível (ver lib/pix.js). */
-export function QrCodeDemo({ texto, className = '' }) {
+export function QrCodeDemo({ texto, rotulo = 'QR Code fictício', className = '' }) {
   const modulos = useMemo(() => {
     const matriz = gerarMatrizQr(texto)
     const lista = []
@@ -24,7 +24,7 @@ export function QrCodeDemo({ texto, className = '' }) {
 
   return (
     <div className={`relative ${className}`}>
-      <svg viewBox={`-1 -1 ${TAMANHO_QR + 2} ${TAMANHO_QR + 2}`} className="size-full" role="img" aria-label="QR Code fictício">
+      <svg viewBox={`-1 -1 ${TAMANHO_QR + 2} ${TAMANHO_QR + 2}`} className="size-full" role="img" aria-label={rotulo}>
         <g fill="#140b38">
           {modulos.map(([l, c]) => (
             <rect key={`${l}-${c}`} x={c + 0.08} y={l + 0.08} width="0.84" height="0.84" rx="0.3" />
