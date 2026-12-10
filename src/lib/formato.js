@@ -24,3 +24,30 @@ export function formatarLinhaDigitavel(linha) {
   if (d.length !== 47) return linha
   return `${d.slice(0, 5)}.${d.slice(5, 10)} ${d.slice(10, 15)}.${d.slice(15, 21)} ${d.slice(21, 26)}.${d.slice(26, 32)} ${d[32]} ${d.slice(33)}`
 }
+
+const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+
+/** Data e hora locais, para comprovantes: 10/12/2026, 14:32 */
+export function formatarDataHora(iso) {
+  return dataHora.format(new Date(iso))
+}
+
+/** Contagem regressiva: 125 → 02:05 */
+export function formatarTempo(segundos) {
+  const s = Math.max(0, Math.ceil(segundos))
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
+}
+
+/** Quantas faturas já passaram do vencimento. */
+export function contarVencidas(faturas, hoje = new Date()) {
+  return faturas.filter((f) => diasParaVencer(f.vencimento, hoje) < 0).length
+}
+
+/** Situação de uma fatura para o selo: vencida, vence hoje ou a vencer. */
+export function situacaoFatura(iso, hoje = new Date()) {
+  const dias = diasParaVencer(iso, hoje)
+  const plural = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`
+  if (dias < 0) return { tipo: 'vencida', texto: `Vencida há ${plural(-dias)}` }
+  if (dias === 0) return { tipo: 'hoje', texto: 'Vence hoje' }
+  return { tipo: 'a_vencer', texto: `Vence em ${plural(dias)}` }
+}

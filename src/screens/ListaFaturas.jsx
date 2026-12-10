@@ -1,47 +1,74 @@
 import { Botao } from '../components/Botao.jsx'
+import { Icone } from '../components/Icone.jsx'
+import { SeloSituacao } from '../components/SeloSituacao.jsx'
 import { ocultarCpf } from '../lib/cpf.js'
-import { diasParaVencer, formatarData, formatarMoeda } from '../lib/formato.js'
+import { contarVencidas, formatarData, formatarMoeda, situacaoFatura } from '../lib/formato.js'
+
+const ICONE_TOM = {
+  vencida: 'bg-red-50 text-red-500',
+  hoje: 'bg-amber-50 text-amber-500',
+  a_vencer: 'bg-marca-50 text-marca-500',
+}
 
 export function ListaFaturas({ cpf, dados, aoAbrir, aoSair }) {
   const { primeiroNome, plano, faturas, totalEmAbertoCentavos } = dados
+  const vencidas = contarVencidas(faturas)
 
   return (
-    <section className="surgir flex min-h-0 flex-1 flex-col">
-      <div className="px-8 pt-8">
-        <p className="text-slate-500">Olá,</p>
-        <h1 className="text-3xl font-bold text-slate-900">{primeiroNome}</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          CPF {ocultarCpf(cpf)} · {plano}
-        </p>
+    <section className="flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center gap-4 px-8 pt-8">
+        <span className="gradiente-marca flex size-16 shrink-0 items-center justify-center rounded-full text-2xl font-extrabold text-white shadow-[0_10px_24px_-10px_rgb(105_54_239/0.8)]">
+          {primeiroNome[0]}
+        </span>
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Olá, {primeiroNome}!</h1>
+          <p className="mt-0.5 text-base text-slate-500">
+            CPF {ocultarCpf(cpf)} · {plano}
+          </p>
+        </div>
       </div>
 
       {faturas.length === 0 ? (
         <TudoPago />
       ) : (
         <>
-          <div className="mx-8 mt-6 flex items-center justify-between rounded-2xl bg-marca-700 px-6 py-5 text-white">
-            <span className="text-marca-100">
-              {faturas.length} {faturas.length === 1 ? 'fatura em aberto' : 'faturas em aberto'}
-            </span>
-            <span className="text-2xl font-bold tabular-nums">{formatarMoeda(totalEmAbertoCentavos)}</span>
+          <div className="relative mx-8 mt-7 overflow-hidden rounded-[28px] bg-marca-950 px-7 py-6 text-white shadow-[0_24px_50px_-24px_rgb(43_22_112/0.9)]">
+            <span className="absolute -right-12 -top-16 size-52 rounded-full bg-marca-500/60 blur-2xl" aria-hidden="true" />
+            <span className="absolute -bottom-20 right-24 size-40 rounded-full bg-ciano-500/40 blur-2xl" aria-hidden="true" />
+            <p className="relative text-base font-semibold text-white/70">Total em aberto</p>
+            <p className="relative mt-1 text-[44px] font-extrabold leading-none tracking-tight tabular-nums">{formatarMoeda(totalEmAbertoCentavos)}</p>
+            <div className="relative mt-4 flex gap-2 text-sm font-semibold">
+              <span className="rounded-full bg-white/15 px-3 py-1">
+                {faturas.length} {faturas.length === 1 ? 'fatura' : 'faturas'}
+              </span>
+              {vencidas > 0 && (
+                <span className="rounded-full bg-red-400/25 px-3 py-1 text-red-100">
+                  {vencidas} {vencidas === 1 ? 'vencida' : 'vencidas'}
+                </span>
+              )}
+            </div>
           </div>
 
-          <ul className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto px-8 pb-4">
-            {faturas.map((f) => (
-              <li key={f.id}>
+          <p className="mt-6 px-8 text-sm font-bold uppercase tracking-[0.18em] text-slate-400">Toque na fatura para pagar</p>
+          <ul className="mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto px-8 pb-6">
+            {faturas.map((f, i) => (
+              <li key={f.id} className="animate-surgir" style={{ animationDelay: `${120 + i * 70}ms` }}>
                 <button
                   type="button"
                   onClick={() => aoAbrir(f)}
-                  className="flex w-full items-center justify-between rounded-2xl bg-white px-5 py-4 text-left ring-1 ring-slate-200 transition hover:ring-marca-500 active:scale-[0.99]"
+                  className="flex w-full items-center gap-4 rounded-3xl bg-white p-4 pr-5 text-left shadow-[0_10px_30px_-20px_rgb(43_22_112/0.5)] ring-1 ring-slate-200/80 transition hover:ring-marca-300 active:scale-[0.98]"
                 >
-                  <span>
-                    <span className="block text-sm text-slate-500">Vencimento {formatarData(f.vencimento)}</span>
-                    <span className="block text-xl font-bold tabular-nums text-slate-900">{formatarMoeda(f.valorCentavos)}</span>
-                    <SeloSituacao vencimento={f.vencimento} />
+                  <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${ICONE_TOM[situacaoFatura(f.vencimento).tipo]}`}>
+                    <Icone nome="fatura" className="size-7" />
                   </span>
-                  <svg viewBox="0 0 24 24" className="size-6 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base text-slate-500">Vencimento {formatarData(f.vencimento)}</span>
+                    <span className="block text-2xl font-extrabold tabular-nums tracking-tight text-slate-900">{formatarMoeda(f.valorCentavos)}</span>
+                    <SeloSituacao vencimento={f.vencimento} className="mt-1" />
+                  </span>
+                  <span className="flex size-11 items-center justify-center rounded-full bg-slate-50 text-slate-400">
+                    <Icone nome="direita" className="size-6" />
+                  </span>
                 </button>
               </li>
             ))}
@@ -49,8 +76,9 @@ export function ListaFaturas({ cpf, dados, aoAbrir, aoSair }) {
         </>
       )}
 
-      <div className="border-t border-slate-200 bg-white px-8 py-5">
+      <div className="border-t border-slate-200/80 bg-white/80 px-8 py-5 backdrop-blur">
         <Botao variante="secundario" className="w-full" onClick={aoSair}>
+          <Icone nome="sair" className="size-6" />
           Encerrar atendimento
         </Botao>
       </div>
@@ -58,36 +86,17 @@ export function ListaFaturas({ cpf, dados, aoAbrir, aoSair }) {
   )
 }
 
-export function SeloSituacao({ vencimento }) {
-  const dias = diasParaVencer(vencimento)
-  if (dias < 0) {
-    const atraso = -dias
-    return (
-      <span className="mt-1 inline-block rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
-        Vencida há {atraso} {atraso === 1 ? 'dia' : 'dias'}
-      </span>
-    )
-  }
-  if (dias === 0) {
-    return <span className="mt-1 inline-block rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">Vence hoje</span>
-  }
-  return (
-    <span className="mt-1 inline-block rounded-full bg-marca-50 px-2.5 py-0.5 text-xs font-semibold text-marca-700">
-      Vence em {dias} {dias === 1 ? 'dia' : 'dias'}
-    </span>
-  )
-}
-
 function TudoPago() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-10 text-center">
-      <span className="flex size-20 items-center justify-center rounded-full bg-marca-100 text-marca-700">
-        <svg viewBox="0 0 24 24" className="size-10" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-          <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+      <span className="relative flex size-36 items-center justify-center">
+        <span className="animate-pulsar absolute inset-4 rounded-full bg-emerald-300/50" />
+        <span className="animate-estourar relative flex size-28 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-[0_20px_40px_-12px_rgb(16_185_129/0.7)]">
+          <Icone nome="check" className="size-14" espessura={2.5} />
+        </span>
       </span>
-      <p className="mt-6 text-2xl font-bold text-slate-900">Tudo em dia!</p>
-      <p className="mt-2 text-slate-500">Você não tem faturas em aberto.</p>
+      <p className="mt-8 text-4xl font-extrabold tracking-tight text-slate-900">Tudo em dia!</p>
+      <p className="mt-2 text-xl text-slate-500">Você não tem faturas em aberto.</p>
     </div>
   )
 }

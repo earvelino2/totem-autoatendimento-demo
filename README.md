@@ -1,55 +1,42 @@
 # Totem de Autoatendimento · Demo
 
-Interface de um totem onde o cliente de um provedor de internet consulta as faturas em aberto usando apenas o CPF.
+Interface de um totem de autoatendimento: o cliente consulta as faturas pelo CPF, paga com Pix e sai com o comprovante impresso. Feita para tela de toque vertical em local público.
 
 **[Abrir a demonstração](https://earvelino2.github.io/totem-autoatendimento-demo/)**
 
 ![Testes e deploy](https://github.com/earvelino2/totem-autoatendimento-demo/actions/workflows/deploy.yml/badge.svg)
 
+![Página da demonstração com o totem](docs/capa.png)
+
 <p>
-  <img src="docs/inicio.png" width="49%" alt="Tela inicial do totem" />
-  <img src="docs/faturas.png" width="49%" alt="Lista de faturas do cliente" />
+  <img src="docs/cpf.png" width="24%" alt="Digitação do CPF no teclado do totem" />
+  <img src="docs/faturas.png" width="24%" alt="Faturas em aberto do cliente" />
+  <img src="docs/pix.png" width="24%" alt="Pagamento com Pix" />
+  <img src="docs/pagamento.png" width="24%" alt="Pagamento confirmado e comprovante saindo da impressora" />
 </p>
 
-> Projeto de portfólio escrito do zero. Todos os dados são fictícios e não há ligação com nenhuma empresa real.
-
-## Contexto
-
-Trabalho com totens de autoatendimento em produção. Esta demo reproduz o fluxo de consulta de faturas com as preocupações de um equipamento que fica em local público e é usado por qualquer pessoa: toque em vez de teclado, mensagens curtas, proteção dos dados e recuperação de erros sem ajuda de um atendente.
+> Projeto de portfólio. A marca "Lumora", os clientes, os CPFs, os boletos e os códigos Pix são fictícios; nada aqui é pagável.
 
 ## Funcionalidades
 
-- **Teclado numérico na tela**, com máscara de CPF e validação dos dígitos verificadores antes de consultar
-- **Lista de faturas** ordenada por vencimento, com total em aberto e situação de cada uma (vencida, vence hoje, a vencer)
-- **Detalhe da fatura** com linha digitável e impressão simulada da 2ª via
-- **Privacidade:** a tela mostra só o primeiro nome e o CPF parcialmente oculto
-- **Encerramento por inatividade:** depois de 60 segundos sem toque aparece um aviso com contagem regressiva e o atendimento volta ao início
-- **Estados tratados:** carregamento, cliente sem faturas, CPF não encontrado e sistema indisponível com opção de tentar de novo
+- **CPF no teclado da tela**, com máscara, validação dos dígitos verificadores e retorno visual a cada toque
+- **Faturas em aberto** com total, quantidade de vencidas e situação de cada uma
+- **Pix**: QR Code decorativo, "copia e cola" com botão de copiar, validade com contagem regressiva e pagamento simulado
+- **Impressora simulada**: o boleto ou o comprovante sai pela abertura do totem
+- **Privacidade**: só o primeiro nome e o CPF parcialmente oculto; depois de 60 s sem toque, um aviso com contagem regressiva encerra o atendimento
+- **Estados tratados**: carregamento, cliente sem faturas, CPF não encontrado e sistema fora do ar
+- Animações de transição e microinterações que respeitam `prefers-reduced-motion`
 
-## CPFs para testar
-
-| CPF | Cenário |
-|-----|---------|
-| `123.456.789-09` | Faturas vencidas e a vencer |
-| `987.654.321-00` | Cliente em dia |
-| `111.444.777-35` | Sem faturas em aberto |
-| `246.813.579-28` | Sistema fora do ar |
-
-Qualquer outro CPF válido retorna "não encontrado". As datas das faturas são calculadas a partir do dia de hoje, então a demo sempre mostra faturas vencidas e a vencer.
+Na página há atalhos com CPFs de teste; ao clicar, o CPF é digitado no totem e a consulta começa sozinha.
 
 ## Decisões técnicas
 
-- **Fluxo como máquina de estados** (`useReducer` em [`App.jsx`](src/App.jsx)): cada tela só leva às telas previstas, o que evita estados impossíveis num equipamento que não pode travar.
-- **Camada de API isolada** ([`faturasApi.js`](src/services/faturasApi.js)): as telas não sabem de onde vêm os dados. Na demo a resposta é simulada com latência; num totem real só esse arquivo muda para chamar o backend.
-- **Respostas atrasadas descartadas:** se o cliente volta ao início durante uma consulta, o resultado que chega depois é ignorado.
-- **Valores em centavos** para evitar erro de arredondamento com ponto flutuante.
-- **Tela em resolução fixa** (proporção de um monitor vertical de totem) escalada para caber em qualquer navegador.
-- **Testes** com Vitest para a validação de CPF e para a API simulada, rodando no CI a cada push junto com lint e build.
-
-<p>
-  <img src="docs/detalhe.png" width="49%" alt="Detalhe da fatura" />
-  <img src="docs/erro.png" width="49%" alt="Tela de erro com opção de tentar de novo" />
-</p>
+- **Máquina de estados** ([`estado/atendimento.js`](src/estado/atendimento.js)): cada ação só vale a partir das telas previstas, então toques duplos ou respostas atrasadas não levam a estados impossíveis. Testada isoladamente.
+- **Camada de API isolada** ([`faturasApi.js`](src/services/faturasApi.js)): as telas não sabem de onde vêm os dados; num totem real só esse arquivo muda.
+- **Respostas atrasadas descartadas**: se o cliente volta ao início durante uma consulta, o resultado que chega depois é ignorado.
+- **Valores em centavos**, sem ponto flutuante.
+- **Tela em resolução fixa** (540×960, metade de um monitor vertical Full HD) escalada para caber em qualquer navegador.
+- **Sem bibliotecas de UI**: ícones, QR Code e ilustrações são SVG inline.
 
 ## Tecnologias
 
@@ -59,23 +46,20 @@ React 19 · Vite · Tailwind CSS 4 · Vitest · Oxlint · GitHub Actions · GitH
 
 ```bash
 npm install
-npm run dev      # ambiente de desenvolvimento
+npm run dev      # desenvolvimento
 npm test         # testes
-npm run build    # versão de produção em dist/
+npm run lint     # lint
+npm run build    # produção em dist/
 ```
 
-## Estrutura
+| CPF de teste | Cenário |
+|---|---|
+| `123.456.789-09` | Três faturas, duas vencidas |
+| `987.654.321-00` | Cliente em dia |
+| `111.444.777-35` | Sem faturas em aberto |
+| `246.813.579-28` | Sistema fora do ar |
 
-```
-src/
-├── App.jsx              # máquina de estados do atendimento
-├── components/          # moldura do totem, teclado, botões, aviso de inatividade
-├── screens/             # uma tela por etapa do fluxo
-├── services/            # acesso às faturas (simulado)
-├── hooks/               # detecção de inatividade
-├── lib/                 # CPF e formatação de moeda, data e boleto
-└── data/                # base fictícia
-```
+Qualquer outro CPF válido retorna "não encontrado". As datas são relativas ao dia de hoje, então sempre há faturas vencidas e a vencer.
 
 ## Licença
 

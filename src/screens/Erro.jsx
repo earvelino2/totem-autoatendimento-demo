@@ -1,12 +1,15 @@
 import { Botao } from '../components/Botao.jsx'
+import { Icone } from '../components/Icone.jsx'
 
 const MENSAGENS = {
   NAO_ENCONTRADO: {
+    icone: 'busca',
     titulo: 'CPF não encontrado',
     texto: 'Não achamos um cadastro com este CPF. Confira os números ou procure nosso atendimento.',
     podeRepetir: false,
   },
   INDISPONIVEL: {
+    icone: 'nuvem',
     titulo: 'Sistema indisponível',
     texto: 'Não conseguimos consultar suas faturas agora. Tente de novo em instantes.',
     podeRepetir: true,
@@ -14,25 +17,30 @@ const MENSAGENS = {
 }
 
 const PADRAO = {
+  icone: 'alerta',
   titulo: 'Algo deu errado',
   texto: 'Não foi possível concluir a consulta.',
   podeRepetir: true,
 }
 
 export function Erro({ codigo, aoTentarDeNovo, aoCorrigirCpf }) {
-  const { titulo, texto, podeRepetir } = MENSAGENS[codigo] ?? PADRAO
+  const { icone, titulo, texto, podeRepetir } = MENSAGENS[codigo] ?? PADRAO
 
   return (
-    <section className="surgir flex flex-1 flex-col items-center justify-center px-10 text-center" role="alert">
-      <span className="flex size-20 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-        <svg viewBox="0 0 24 24" className="size-10" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M12 8v5m0 3.5v.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-      <p className="mt-6 text-2xl font-bold text-slate-900">{titulo}</p>
-      <p className="mt-2 text-slate-500">{texto}</p>
+    <section className="flex flex-1 flex-col px-9 pb-8 pt-20 text-center" role="alert">
+      <div className="flex flex-col items-center">
+        <span className="relative flex size-44 items-center justify-center">
+          <span className="absolute inset-0 rounded-full bg-amber-100/70" />
+          <span className="absolute inset-5 rounded-full bg-amber-100" />
+          <span className="animate-estourar relative flex size-24 items-center justify-center rounded-[30px] bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-[0_20px_40px_-12px_rgb(245_158_11/0.7)]">
+            <Icone nome={icone} className="size-12" />
+          </span>
+        </span>
+        <h1 className="mt-8 text-4xl font-extrabold tracking-tight text-slate-900">{titulo}</h1>
+        <p className="mx-auto mt-3 max-w-sm text-xl leading-snug text-slate-500">{texto}</p>
+      </div>
 
-      <div className="mt-10 w-full space-y-3">
+      <div className="mt-auto space-y-3">
         {podeRepetir && (
           <Botao className="w-full" onClick={aoTentarDeNovo}>
             Tentar de novo
